@@ -8,7 +8,6 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
 /* ─── Tokens ───────────────────────────────────────────────────────────── */
-/* Layout: sticky header + scrollable content, two-column stat row, full-width table */
 :root {
   --bg:          #f5f6fa;
   --surface:     #ffffff;
@@ -21,6 +20,8 @@
   --high-bg:     #fee2e2;
   --med:         #d97706;
   --med-bg:      #fef3c7;
+  --closed:      #059669;
+  --closed-bg:   #d1fae5;
   --fee-c:       #7c3aed;
   --fee-bg:      #ede9fe;
   --other-c:     #0891b2;
@@ -48,6 +49,8 @@
     --high-bg:    #3b1212;
     --med:        #f59e0b;
     --med-bg:     #3b2a0a;
+    --closed:     #34d399;
+    --closed-bg:  #0a2e22;
     --fee-c:      #a78bfa;
     --fee-bg:     #2d1f5e;
     --other-c:    #22d3ee;
@@ -72,6 +75,8 @@
   --high-bg:    #3b1212;
   --med:        #f59e0b;
   --med-bg:     #3b2a0a;
+  --closed:     #34d399;
+  --closed-bg:  #0a2e22;
   --fee-c:      #a78bfa;
   --fee-bg:     #2d1f5e;
   --other-c:    #22d3ee;
@@ -168,7 +173,7 @@ img { max-width: 100%; }
 /* ─── KPI row ──────────────────────────────────────────────────────────── */
 .kpi-row {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 14px;
 }
 .kpi-card {
@@ -188,8 +193,8 @@ img { max-width: 100%; }
   line-height: 1;
 }
 .kpi-sub { font-size: 11px; color: var(--fg-muted); }
-.kpi-card.kpi-high .kpi-value { color: var(--high); }
-.kpi-card.kpi-fee .kpi-value  { color: var(--fee-c); }
+.kpi-card.kpi-high   .kpi-value  { color: var(--high); }
+.kpi-card.kpi-closed .kpi-value  { color: var(--closed); }
 .kpi-card.kpi-open .kpi-accent-bar {
   height: 3px; border-radius: 2px; background: var(--accent); margin-top: 4px; width: 40px;
 }
@@ -228,15 +233,6 @@ img { max-width: 100%; }
 .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 .legend-label { color: var(--fg-muted); flex: 1; }
 .legend-val { font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; }
-
-/* Assignee bars */
-.assignee-chart { display: flex; flex-direction: column; gap: 12px; }
-.assignee-row { display: flex; flex-direction: column; gap: 4px; }
-.assignee-meta { display: flex; justify-content: space-between; align-items: center; }
-.assignee-name { font-size: 12px; color: var(--fg); font-weight: 500; }
-.assignee-num { font-size: 12px; font-weight: 600; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
-.assignee-bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
-.assignee-fill { height: 100%; border-radius: 4px; background: var(--accent); }
 
 /* ─── Table ─────────────────────────────────────────────────────────────── */
 .table-card {
@@ -280,6 +276,7 @@ tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
 tbody tr:last-child { border-bottom: none; }
 tbody tr:hover { background: var(--bg); }
 tbody td { padding: 12px 16px; vertical-align: middle; }
+tbody tr[data-status="closed"] { opacity: .82; }
 .td-id { font-family: monospace; font-size: 12px; color: var(--fg-muted); white-space: nowrap; }
 .td-module { white-space: nowrap; }
 .td-issue { max-width: 320px; color: var(--fg); line-height: 1.4; }
@@ -294,13 +291,14 @@ tbody td { padding: 12px 16px; vertical-align: middle; }
   padding: 2px 8px; border-radius: 20px;
   font-size: 11px; font-weight: 600; white-space: nowrap;
 }
-.badge-high   { background: var(--high-bg); color: var(--high); }
-.badge-medium { background: var(--med-bg);  color: var(--med);  }
+.badge-high   { background: var(--high-bg);   color: var(--high);   }
+.badge-medium { background: var(--med-bg);     color: var(--med);    }
 .badge-open   { background: var(--accent-dim); color: var(--accent); }
-.badge-fee    { background: var(--fee-bg);   color: var(--fee-c);   }
-.badge-other  { background: var(--other-bg); color: var(--other-c); }
-.badge-exam   { background: var(--exam-bg);  color: var(--exam-c);  }
-.badge-si     { background: var(--si-bg);    color: var(--si-c);    }
+.badge-closed { background: var(--closed-bg);  color: var(--closed); }
+.badge-fee    { background: var(--fee-bg);     color: var(--fee-c);  }
+.badge-other  { background: var(--other-bg);   color: var(--other-c);}
+.badge-exam   { background: var(--exam-bg);    color: var(--exam-c); }
+.badge-si     { background: var(--si-bg);      color: var(--si-c);   }
 
 /* ─── Avatar ─────────────────────────────────────────────────────────────── */
 .avatar-row { display: flex; align-items: center; gap: 7px; }
@@ -312,11 +310,14 @@ tbody td { padding: 12px 16px; vertical-align: middle; }
 .av-lk { background: #2563eb; }
 .av-sm { background: #7c3aed; }
 .av-rs { background: #059669; }
+.av-ad { background: #db2777; }
 .assignee-text { font-size: 12px; color: var(--fg); }
 
 /* ─── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+}
 @media (max-width: 700px) {
-  .kpi-row { grid-template-columns: 1fr 1fr; }
   .charts-row { grid-template-columns: 1fr; }
 }
 @media (max-width: 540px) {
@@ -363,14 +364,24 @@ tr.hidden-row { display: none; }
     <div class="kpi-row">
       <div class="kpi-card kpi-open">
         <div class="kpi-label">Total Tickets</div>
-        <div class="kpi-value">9</div>
+        <div class="kpi-value">18</div>
         <div class="kpi-accent-bar"></div>
-        <div class="kpi-sub">All open · Assigned to CS team</div>
+        <div class="kpi-sub">All time · ACEM</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Open</div>
+        <div class="kpi-value">9</div>
+        <div class="kpi-sub">Active · Needs attention</div>
+      </div>
+      <div class="kpi-card kpi-closed">
+        <div class="kpi-label">Closed</div>
+        <div class="kpi-value">9</div>
+        <div class="kpi-sub">Resolved · 50% resolution rate</div>
       </div>
       <div class="kpi-card kpi-high">
         <div class="kpi-label">High Priority</div>
-        <div class="kpi-value">6</div>
-        <div class="kpi-sub">3 medium priority</div>
+        <div class="kpi-value">13</div>
+        <div class="kpi-sub">5 medium priority</div>
       </div>
     </div>
   </div>
@@ -385,36 +396,35 @@ tr.hidden-row { display: none; }
         <div class="chart-title">Priority Distribution</div>
         <div class="donut-wrap">
           <svg class="donut-svg" width="100" height="100" viewBox="0 0 100 100">
-            <!-- High: 6/9 = 240° → stroke-dasharray = (6/9)*220 220 offset=0 -->
-            <!-- Med: 3/9 = 120° -->
+            <!-- C = 2π×35 ≈ 219.9 -->
+            <!-- High: 13/18 = 72.2% → dasharray=158.8, offset=54.97 -->
+            <!-- Med:  5/18  = 27.8% → dasharray=61.1,  offset=-103.8 -->
             <circle cx="50" cy="50" r="35" fill="none" stroke="var(--border)" stroke-width="14"/>
-            <!-- High priority arc (6 of 9 = 66.7%) -->
             <circle cx="50" cy="50" r="35" fill="none"
               stroke="var(--high)" stroke-width="14"
-              stroke-dasharray="146.6 219.9"
+              stroke-dasharray="158.8 219.9"
               stroke-dashoffset="54.97"
               stroke-linecap="butt"
               transform="rotate(-90 50 50)"/>
-            <!-- Medium priority arc (3 of 9 = 33.3%) -->
             <circle cx="50" cy="50" r="35" fill="none"
               stroke="var(--med)" stroke-width="14"
-              stroke-dasharray="73.3 219.9"
-              stroke-dashoffset="-91.63"
+              stroke-dasharray="61.1 219.9"
+              stroke-dashoffset="-103.8"
               stroke-linecap="butt"
               transform="rotate(-90 50 50)"/>
-            <text x="50" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)" font-family="'Space Grotesk',sans-serif">9</text>
+            <text x="50" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)" font-family="'Space Grotesk',sans-serif">18</text>
             <text x="50" y="58" text-anchor="middle" font-size="9" fill="var(--fg-muted)" font-family="'Inter',sans-serif">tickets</text>
           </svg>
           <div class="donut-legend">
             <div class="legend-item">
               <div class="legend-dot" style="background:var(--high)"></div>
               <span class="legend-label">High</span>
-              <span class="legend-val">6</span>
+              <span class="legend-val">13</span>
             </div>
             <div class="legend-item">
               <div class="legend-dot" style="background:var(--med)"></div>
               <span class="legend-label">Medium</span>
-              <span class="legend-val">3</span>
+              <span class="legend-val">5</span>
             </div>
           </div>
         </div>
@@ -427,21 +437,21 @@ tr.hidden-row { display: none; }
           <div class="bar-row">
             <span class="bar-name">Fee</span>
             <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--fee-c)"></div></div>
-            <span class="bar-count">4</span>
+            <span class="bar-count">10</span>
           </div>
           <div class="bar-row">
             <span class="bar-name">Other</span>
-            <div class="bar-track"><div class="bar-fill" style="width:75%;background:var(--other-c)"></div></div>
-            <span class="bar-count">3</span>
+            <div class="bar-track"><div class="bar-fill" style="width:60%;background:var(--other-c)"></div></div>
+            <span class="bar-count">6</span>
           </div>
           <div class="bar-row">
             <span class="bar-name">Examination</span>
-            <div class="bar-track"><div class="bar-fill" style="width:25%;background:var(--exam-c)"></div></div>
+            <div class="bar-track"><div class="bar-fill" style="width:10%;background:var(--exam-c)"></div></div>
             <span class="bar-count">1</span>
           </div>
           <div class="bar-row">
             <span class="bar-name">Student Info</span>
-            <div class="bar-track"><div class="bar-fill" style="width:25%;background:var(--si-c)"></div></div>
+            <div class="bar-track"><div class="bar-fill" style="width:10%;background:var(--si-c)"></div></div>
             <span class="bar-count">1</span>
           </div>
         </div>
@@ -455,10 +465,11 @@ tr.hidden-row { display: none; }
     <div class="table-header">
       <div class="table-title">All Tickets</div>
       <div class="filter-row">
-        <button class="filter-btn active" data-filter="all" onclick="filterTable(this,'all')">All (9)</button>
-        <button class="filter-btn" data-filter="high" onclick="filterTable(this,'high')">High (6)</button>
-        <button class="filter-btn" data-filter="medium" onclick="filterTable(this,'medium')">Medium (3)</button>
-        <button class="filter-btn" data-filter="fee" onclick="filterTable(this,'fee')">Fee (4)</button>
+        <button class="filter-btn active" data-filter="all"    onclick="filterTable(this,'all')">All (18)</button>
+        <button class="filter-btn"        data-filter="open"   onclick="filterTable(this,'open')">Open (9)</button>
+        <button class="filter-btn"        data-filter="closed" onclick="filterTable(this,'closed')">Closed (9)</button>
+        <button class="filter-btn"        data-filter="high"   onclick="filterTable(this,'high')">High (13)</button>
+        <button class="filter-btn"        data-filter="fee"    onclick="filterTable(this,'fee')">Fee (10)</button>
       </div>
     </div>
     <div class="table-wrap">
@@ -477,7 +488,9 @@ tr.hidden-row { display: none; }
         </thead>
         <tbody id="ticket-tbody">
 
-          <tr data-priority="high" data-module="other">
+          <!-- ── Open tickets ───────────────────────────────────────── -->
+
+          <tr data-priority="medium" data-module="other" data-status="open">
             <td class="td-id">2021-5677</td>
             <td class="td-module"><span class="badge badge-other">Other</span></td>
             <td class="td-issue">Employee showing Absent in mobile app while the day is marked as a Holiday. Issue affects multiple employees.</td>
@@ -493,7 +506,7 @@ tr.hidden-row { display: none; }
             <td class="td-status"><span class="badge badge-open">Open</span></td>
           </tr>
 
-          <tr data-priority="high" data-module="fee">
+          <tr data-priority="high" data-module="fee" data-status="open">
             <td class="td-id">2021-5670</td>
             <td class="td-module"><span class="badge badge-fee">Fee</span></td>
             <td class="td-issue">Late fine not imposed after Nov 10 on many students. Needs correction urgently.</td>
@@ -509,7 +522,7 @@ tr.hidden-row { display: none; }
             <td class="td-status"><span class="badge badge-open">Open</span></td>
           </tr>
 
-          <tr data-priority="high" data-module="fee">
+          <tr data-priority="high" data-module="fee" data-status="open">
             <td class="td-id">2021-5671</td>
             <td class="td-module"><span class="badge badge-fee">Fee</span></td>
             <td class="td-issue">Late fine not imposed on 2026 batch for second installment. Requested to impose immediately.</td>
@@ -525,7 +538,7 @@ tr.hidden-row { display: none; }
             <td class="td-status"><span class="badge badge-open">Open</span></td>
           </tr>
 
-          <tr data-priority="medium" data-module="fee">
+          <tr data-priority="medium" data-module="fee" data-status="open">
             <td class="td-id">2021-5653</td>
             <td class="td-module"><span class="badge badge-fee">Fee</span></td>
             <td class="td-issue">Reference number missing on fee receipt for payments made through the mobile app. Issue raised multiple times, unresolved.</td>
@@ -541,7 +554,7 @@ tr.hidden-row { display: none; }
             <td class="td-status"><span class="badge badge-open">Open</span></td>
           </tr>
 
-          <tr data-priority="high" data-module="other">
+          <tr data-priority="high" data-module="other" data-status="open">
             <td class="td-id">2021-5652</td>
             <td class="td-module"><span class="badge badge-other">Other</span></td>
             <td class="td-issue">ECE timetable for Year 4, Section A is created and assigned but not visible in any faculty member's schedule.</td>
@@ -557,7 +570,7 @@ tr.hidden-row { display: none; }
             <td class="td-status"><span class="badge badge-open">Open</span></td>
           </tr>
 
-          <tr data-priority="medium" data-module="fee">
+          <tr data-priority="medium" data-module="fee" data-status="open">
             <td class="td-id">2021-5639</td>
             <td class="td-module"><span class="badge badge-fee">Fee</span></td>
             <td class="td-issue">Admission transaction receipt numbers missing — r.no. 69, 74, 75 are not showing.</td>
@@ -573,7 +586,7 @@ tr.hidden-row { display: none; }
             <td class="td-status"><span class="badge badge-open">Open</span></td>
           </tr>
 
-          <tr data-priority="high" data-module="examination">
+          <tr data-priority="high" data-module="examination" data-status="open">
             <td class="td-id">2021-5634</td>
             <td class="td-module"><span class="badge badge-exam">Examination</span></td>
             <td class="td-issue">Sessional 1 Date sheet has not been marked in the institute calendar.</td>
@@ -589,7 +602,7 @@ tr.hidden-row { display: none; }
             <td class="td-status"><span class="badge badge-open">Open</span></td>
           </tr>
 
-          <tr data-priority="high" data-module="other">
+          <tr data-priority="high" data-module="other" data-status="open">
             <td class="td-id">2021-5636</td>
             <td class="td-module"><span class="badge badge-other">Other</span></td>
             <td class="td-issue">Lesson plan update missing from app. While marking attendance, teachers should be prompted to mark lesson plan as Pending or Completed with remarks.</td>
@@ -605,7 +618,7 @@ tr.hidden-row { display: none; }
             <td class="td-status"><span class="badge badge-open">Open</span></td>
           </tr>
 
-          <tr data-priority="high" data-module="student-information">
+          <tr data-priority="high" data-module="student-information" data-status="open">
             <td class="td-id">2021-5635</td>
             <td class="td-module"><span class="badge badge-si">Student Info</span></td>
             <td class="td-issue">When a student applies for leave and class teacher approves it, all lectures on that day are not auto-marked as leave.</td>
@@ -621,6 +634,152 @@ tr.hidden-row { display: none; }
             <td class="td-status"><span class="badge badge-open">Open</span></td>
           </tr>
 
+          <!-- ── Closed tickets ─────────────────────────────────────── -->
+
+          <tr data-priority="high" data-module="fee" data-status="closed">
+            <td class="td-id">2021-5684</td>
+            <td class="td-module"><span class="badge badge-fee">Fee</span></td>
+            <td class="td-issue">Fine increase from ₹500 to ₹1,000 to be imposed after 15 days from due date. Configuration update requested.</td>
+            <td class="td-reporter">Akansha Sharma</td>
+            <td class="td-assignee">
+              <div class="avatar-row">
+                <div class="avatar av-lk">LK</div>
+                <span class="assignee-text">Lokesh Kumar</span>
+              </div>
+            </td>
+            <td><span class="badge badge-high">High</span></td>
+            <td class="td-date">Nov 25, 2026</td>
+            <td class="td-status"><span class="badge badge-closed">Closed</span></td>
+          </tr>
+
+          <tr data-priority="high" data-module="fee" data-status="closed">
+            <td class="td-id">2021-5676</td>
+            <td class="td-module"><span class="badge badge-fee">Fee</span></td>
+            <td class="td-issue">Late fee fine not visible to students in 2026 batch. Fine imposed but students cannot see it in the app.</td>
+            <td class="td-reporter">Akansha Sharma</td>
+            <td class="td-assignee">
+              <div class="avatar-row">
+                <div class="avatar av-lk">LK</div>
+                <span class="assignee-text">Lokesh Kumar</span>
+              </div>
+            </td>
+            <td><span class="badge badge-high">High</span></td>
+            <td class="td-date">Nov 18, 2026</td>
+            <td class="td-status"><span class="badge badge-closed">Closed</span></td>
+          </tr>
+
+          <tr data-priority="medium" data-module="fee" data-status="closed">
+            <td class="td-id">2021-5680</td>
+            <td class="td-module"><span class="badge badge-fee">Fee</span></td>
+            <td class="td-issue">Adm no. 240362 paid 3rd installment by mistake. Requested to adjust payment against 2nd installment.</td>
+            <td class="td-reporter">Meenakshi</td>
+            <td class="td-assignee">
+              <div class="avatar-row">
+                <div class="avatar av-lk">LK</div>
+                <span class="assignee-text">Lokesh Kumar</span>
+              </div>
+            </td>
+            <td><span class="badge badge-medium">Medium</span></td>
+            <td class="td-date">Nov 19, 2026</td>
+            <td class="td-status"><span class="badge badge-closed">Closed</span></td>
+          </tr>
+
+          <tr data-priority="high" data-module="fee" data-status="closed">
+            <td class="td-id">2021-5673</td>
+            <td class="td-module"><span class="badge badge-fee">Fee</span></td>
+            <td class="td-issue">Adm no. 240196 paid 3rd installment by mistake. Requested to adjust payment against 2nd installment.</td>
+            <td class="td-reporter">Meenakshi</td>
+            <td class="td-assignee">
+              <div class="avatar-row">
+                <div class="avatar av-lk">LK</div>
+                <span class="assignee-text">Lokesh Kumar</span>
+              </div>
+            </td>
+            <td><span class="badge badge-high">High</span></td>
+            <td class="td-date">Nov 16, 2026</td>
+            <td class="td-status"><span class="badge badge-closed">Closed</span></td>
+          </tr>
+
+          <tr data-priority="high" data-module="fee" data-status="closed">
+            <td class="td-id">2021-5667</td>
+            <td class="td-module"><span class="badge badge-fee">Fee</span></td>
+            <td class="td-issue">No UPI or scan-and-pay option in the student app. Only card payment available; UPI integration missing.</td>
+            <td class="td-reporter">Meenakshi</td>
+            <td class="td-assignee">
+              <div class="avatar-row">
+                <div class="avatar av-lk">LK</div>
+                <span class="assignee-text">Lokesh Kumar</span>
+              </div>
+            </td>
+            <td><span class="badge badge-high">High</span></td>
+            <td class="td-date">Nov 6, 2026</td>
+            <td class="td-status"><span class="badge badge-closed">Closed</span></td>
+          </tr>
+
+          <tr data-priority="high" data-module="other" data-status="closed">
+            <td class="td-id">2021-5665</td>
+            <td class="td-module"><span class="badge badge-other">Other</span></td>
+            <td class="td-issue">Provision to track the full history of generated tickets and their status in the app. Currently no audit trail available.</td>
+            <td class="td-reporter">Shalini Srivastava</td>
+            <td class="td-assignee">
+              <div class="avatar-row">
+                <div class="avatar av-lk">LK</div>
+                <span class="assignee-text">Lokesh Kumar</span>
+              </div>
+            </td>
+            <td><span class="badge badge-high">High</span></td>
+            <td class="td-date">Nov 4, 2026</td>
+            <td class="td-status"><span class="badge badge-closed">Closed</span></td>
+          </tr>
+
+          <tr data-priority="medium" data-module="fee" data-status="closed">
+            <td class="td-id">2021-5654</td>
+            <td class="td-module"><span class="badge badge-fee">Fee</span></td>
+            <td class="td-issue">Student app shows zero fees and no dues but the student has pending fee balance. Data mismatch between app and backend.</td>
+            <td class="td-reporter">Meenakshi</td>
+            <td class="td-assignee">
+              <div class="avatar-row">
+                <div class="avatar av-lk">LK</div>
+                <span class="assignee-text">Lokesh Kumar</span>
+              </div>
+            </td>
+            <td><span class="badge badge-medium">Medium</span></td>
+            <td class="td-date">Oct 30, 2026</td>
+            <td class="td-status"><span class="badge badge-closed">Closed</span></td>
+          </tr>
+
+          <tr data-priority="high" data-module="other" data-status="closed">
+            <td class="td-id">2021-5651</td>
+            <td class="td-module"><span class="badge badge-other">Other</span></td>
+            <td class="td-issue">Timetable showing missing lectures and incorrect student group assignments. Faculty and students see inconsistent schedules.</td>
+            <td class="td-reporter">Shalini Srivastava</td>
+            <td class="td-assignee">
+              <div class="avatar-row">
+                <div class="avatar av-lk">LK</div>
+                <span class="assignee-text">Lokesh Kumar</span>
+              </div>
+            </td>
+            <td><span class="badge badge-high">High</span></td>
+            <td class="td-date">Oct 28, 2026</td>
+            <td class="td-status"><span class="badge badge-closed">Closed</span></td>
+          </tr>
+
+          <tr data-priority="high" data-module="other" data-status="closed">
+            <td class="td-id">2021-5663</td>
+            <td class="td-module"><span class="badge badge-other">Other</span></td>
+            <td class="td-issue">Employee calendar not available in the app for Sonali Ma'am. Calendar visible for other faculty but missing for this employee.</td>
+            <td class="td-reporter">Shalini Srivastava</td>
+            <td class="td-assignee">
+              <div class="avatar-row">
+                <div class="avatar av-ad">AD</div>
+                <span class="assignee-text">Aanchal Dhiman</span>
+              </div>
+            </td>
+            <td><span class="badge badge-high">High</span></td>
+            <td class="td-date">Nov 4, 2026</td>
+            <td class="td-status"><span class="badge badge-closed">Closed</span></td>
+          </tr>
+
         </tbody>
       </table>
     </div>
@@ -632,7 +791,7 @@ tr.hidden-row { display: none; }
   /* ── Theme toggle ─────────────────────────────────────────────── */
   const root = document.documentElement;
   const btn  = document.getElementById('theme-toggle');
-  let theme  = localStorage.getItem('theme') || 'light';
+  let theme  = 'light';
 
   function applyTheme(t) {
     if (t === 'dark') {
@@ -660,15 +819,17 @@ tr.hidden-row { display: none; }
 
     const rows = document.querySelectorAll('#ticket-tbody tr');
     rows.forEach(row => {
+      let show = false;
       if (filter === 'all') {
-        row.classList.remove('hidden-row');
+        show = true;
+      } else if (filter === 'open' || filter === 'closed') {
+        show = row.dataset.status === filter;
       } else if (filter === 'high' || filter === 'medium') {
-        const match = row.dataset.priority === filter;
-        row.classList.toggle('hidden-row', !match);
+        show = row.dataset.priority === filter;
       } else if (filter === 'fee') {
-        const match = row.dataset.module === 'fee';
-        row.classList.toggle('hidden-row', !match);
+        show = row.dataset.module === 'fee';
       }
+      row.classList.toggle('hidden-row', !show);
     });
   }
 </script>
