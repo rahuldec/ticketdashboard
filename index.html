@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>ACEM Ticket Dashboard</title>
+<link rel="icon" type="image/png" href="https://okiedokie-erp-images.s3.ap-south-1.amazonaws.com/Okie%20Dokie/2025/12/sourceURL/26aebcbe10f4ac5a3e8b-611ed1b9032568edd4f3-Okie_Dokie_App_icon__2___2_-removebg-preview.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
 /* ─── Tokens ───────────────────────────────────────────────────────────── */
@@ -328,6 +329,65 @@ tbody tr[data-status="closed"] { opacity: .82; }
 
 /* Hidden rows via filter */
 tr.hidden-row { display: none; }
+
+/* ─── Clickable rows ─────────────────────────────────────────────────────── */
+tbody tr { cursor: pointer; }
+
+/* ─── Modal ──────────────────────────────────────────────────────────────── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,.45); backdrop-filter: blur(2px);
+  align-items: center; justify-content: center;
+  padding: max(20px, env(safe-area-inset-top, 20px)) max(20px, env(safe-area-inset-right, 20px))
+           max(20px, env(safe-area-inset-bottom, 20px)) max(20px, env(safe-area-inset-left, 20px));
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border-radius: 14px;
+  box-shadow: 0 8px 40px rgba(0,0,0,.18), 0 0 0 1px var(--border);
+  width: 100%; max-width: 540px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  animation: modal-in .18s ease;
+}
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(10px) scale(.98); }
+  to   { opacity: 1; transform: translateY(0)   scale(1);    }
+}
+.modal-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  padding: 20px 20px 16px; border-bottom: 1px solid var(--border); gap: 12px;
+}
+.modal-id {
+  font-family: monospace; font-size: 13px; color: var(--fg-muted);
+  margin-bottom: 6px;
+}
+.modal-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.modal-close {
+  background: var(--bg); border: 1px solid var(--border);
+  color: var(--fg-muted); border-radius: 6px;
+  width: 30px; height: 30px; font-size: 16px; line-height: 1;
+  cursor: pointer; display: grid; place-items: center; flex-shrink: 0;
+  transition: background .15s;
+}
+.modal-close:hover { background: var(--border); }
+.modal-body { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.modal-issue {
+  font-size: 14px; line-height: 1.6; color: var(--fg);
+  background: var(--bg); border-radius: 8px; padding: 14px 16px;
+  border-left: 3px solid var(--accent);
+}
+.modal-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.modal-field { display: flex; flex-direction: column; gap: 4px; }
+.modal-field-label {
+  font-size: 10px; font-weight: 600; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--fg-muted);
+}
+.modal-field-value { font-size: 13px; color: var(--fg); }
+@media (max-width: 480px) {
+  .modal-meta { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
@@ -787,6 +847,40 @@ tr.hidden-row { display: none; }
 
 </main>
 
+<!-- Ticket detail modal -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOnOverlay(event)">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <div>
+        <div class="modal-id" id="modal-id"></div>
+        <div class="modal-badges" id="modal-badges"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()" aria-label="Close">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-issue" id="modal-issue"></div>
+      <div class="modal-meta">
+        <div class="modal-field">
+          <div class="modal-field-label">Reporter</div>
+          <div class="modal-field-value" id="modal-reporter"></div>
+        </div>
+        <div class="modal-field">
+          <div class="modal-field-label">Assignee</div>
+          <div class="modal-field-value" id="modal-assignee"></div>
+        </div>
+        <div class="modal-field">
+          <div class="modal-field-label">Created</div>
+          <div class="modal-field-value" id="modal-created"></div>
+        </div>
+        <div class="modal-field">
+          <div class="modal-field-label">Status</div>
+          <div class="modal-field-value" id="modal-status"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
   /* ── Theme toggle ─────────────────────────────────────────────── */
   const root = document.documentElement;
@@ -811,6 +905,45 @@ tr.hidden-row { display: none; }
 
   try { theme = localStorage.getItem('theme') || 'light'; } catch(e) {}
   applyTheme(theme);
+
+  /* ── Ticket modal ─────────────────────────────────────────────── */
+  function openModal(row) {
+    const cells = row.cells;
+    document.getElementById('modal-id').textContent = cells[0].textContent.trim();
+    document.getElementById('modal-issue').textContent = cells[2].textContent.trim();
+    document.getElementById('modal-reporter').textContent = cells[3].textContent.trim();
+    document.getElementById('modal-assignee').textContent = cells[4].querySelector('.assignee-text')?.textContent.trim() || '';
+    document.getElementById('modal-created').textContent = cells[6].textContent.trim();
+
+    const badgesEl = document.getElementById('modal-badges');
+    badgesEl.innerHTML = '';
+    [cells[1], cells[5], cells[7]].forEach(cell => {
+      const badge = cell.querySelector('.badge');
+      if (badge) badgesEl.appendChild(badge.cloneNode(true));
+    });
+
+    const statusEl = document.getElementById('modal-status');
+    const statusBadge = cells[7].querySelector('.badge');
+    statusEl.innerHTML = statusBadge ? statusBadge.outerHTML : '';
+
+    document.getElementById('modal-overlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function closeModalOnOverlay(e) {
+    if (e.target === document.getElementById('modal-overlay')) closeModal();
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  document.querySelectorAll('#ticket-tbody tr').forEach(row => {
+    row.addEventListener('click', () => openModal(row));
+  });
 
   /* ── Table filter ─────────────────────────────────────────────── */
   function filterTable(btn, filter) {
