@@ -416,6 +416,17 @@ tbody tr { cursor: pointer; }
 .att-name { font-size: 12px; font-weight: 500; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .att-meta { font-size: 11px; color: var(--fg-muted); }
 .att-open { font-size: 11px; color: var(--accent); font-weight: 600; margin-left: auto; flex-shrink: 0; }
+
+/* Attachment icon in table row */
+.row-att-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  margin-left: 7px; vertical-align: middle;
+  background: var(--accent-dim); color: var(--accent);
+  border-radius: 4px; padding: 1px 5px;
+  font-size: 11px; line-height: 1.4; font-weight: 600;
+  white-space: nowrap;
+}
+.row-att-icon svg { display: block; }
 </style>
 </head>
 <body>
@@ -1003,6 +1014,16 @@ tbody tr { cursor: pointer; }
 
   document.querySelectorAll('#ticket-tbody tr').forEach(row => {
     row.addEventListener('click', () => openModal(row));
+  });
+
+  // Inject paperclip icon into ID cell for rows that have attachments
+  document.querySelectorAll('#ticket-tbody tr[data-attachments]').forEach(row => {
+    const idCell = row.cells[0];
+    const icon = document.createElement('span');
+    icon.className = 'row-att-icon';
+    icon.title = 'Has attachment';
+    icon.textContent = '📎';
+    idCell.appendChild(icon);
   });
 
   /* ── Table filter ─────────────────────────────────────────────── */
