@@ -388,6 +388,34 @@ tbody tr { cursor: pointer; }
 @media (max-width: 480px) {
   .modal-meta { grid-template-columns: 1fr; }
 }
+/* Attachments in modal */
+.modal-attachments { display: flex; flex-direction: column; gap: 8px; }
+.modal-att-label {
+  font-size: 10px; font-weight: 600; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--fg-muted); margin-bottom: 4px;
+}
+.att-item {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 12px;
+  text-decoration: none; color: var(--fg);
+  transition: background .15s;
+}
+.att-item:hover { background: var(--border); }
+.att-thumb {
+  width: 48px; height: 48px; border-radius: 6px;
+  object-fit: cover; flex-shrink: 0;
+  background: var(--border);
+}
+.att-thumb-placeholder {
+  width: 48px; height: 48px; border-radius: 6px;
+  background: var(--accent-dim); display: grid; place-items: center;
+  flex-shrink: 0; font-size: 20px;
+}
+.att-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.att-name { font-size: 12px; font-weight: 500; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.att-meta { font-size: 11px; color: var(--fg-muted); }
+.att-open { font-size: 11px; color: var(--accent); font-weight: 600; margin-left: auto; flex-shrink: 0; }
 </style>
 </head>
 <body>
@@ -744,7 +772,7 @@ tbody tr { cursor: pointer; }
             <td class="td-status"><span class="badge badge-closed">Closed</span></td>
           </tr>
 
-          <tr data-priority="high" data-module="fee" data-status="closed">
+          <tr data-priority="high" data-module="fee" data-status="closed" data-attachments='[{"name":"WhatsApp Image 2026-11-16 at 9.05.00 AM.jpeg","assetId":"1220550402155256","taskGid":"1220289298924088"}]'>
             <td class="td-id">2021-5673</td>
             <td class="td-module"><span class="badge badge-fee">Fee</span></td>
             <td class="td-issue">Adm no. 240196 paid 3rd installment by mistake. Requested to adjust payment against 2nd installment.</td>
@@ -792,7 +820,7 @@ tbody tr { cursor: pointer; }
             <td class="td-status"><span class="badge badge-closed">Closed</span></td>
           </tr>
 
-          <tr data-priority="medium" data-module="fee" data-status="closed">
+          <tr data-priority="medium" data-module="fee" data-status="closed" data-attachments='[{"name":"WhatsApp Image 2026-10-30 at 10.17.23 AM.jpeg","assetId":"1220038283973393","taskGid":"1220039511411259"}]'>
             <td class="td-id">2021-5654</td>
             <td class="td-module"><span class="badge badge-fee">Fee</span></td>
             <td class="td-issue">Student app shows zero fees and no dues but the student has pending fee balance. Data mismatch between app and backend.</td>
@@ -877,6 +905,10 @@ tbody tr { cursor: pointer; }
           <div class="modal-field-value" id="modal-status"></div>
         </div>
       </div>
+      <div id="modal-att-section" hidden>
+        <div class="modal-att-label">Attachments</div>
+        <div class="modal-attachments" id="modal-att-list"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -925,6 +957,34 @@ tbody tr { cursor: pointer; }
     const statusEl = document.getElementById('modal-status');
     const statusBadge = cells[7].querySelector('.badge');
     statusEl.innerHTML = statusBadge ? statusBadge.outerHTML : '';
+
+    // Attachments
+    const attSection = document.getElementById('modal-att-section');
+    const attList    = document.getElementById('modal-att-list');
+    attList.innerHTML = '';
+    let atts = [];
+    try { atts = JSON.parse(row.dataset.attachments || '[]'); } catch(e) {}
+    if (atts.length) {
+      atts.forEach(a => {
+        const asanaUrl = `https://app.asana.com/0/1219498756334922/${a.taskGid}/f`;
+        const imgUrl   = `https://app.asana.com/app/asana/-/get_asset?asset_id=${a.assetId}`;
+        const link = document.createElement('a');
+        link.className = 'att-item';
+        link.href = asanaUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        const isImg = /\.(jpe?g|png|gif|webp)$/i.test(a.name);
+        link.innerHTML = isImg
+          ? `<img class="att-thumb" src="${imgUrl}" alt="${a.name}" onerror="this.style.display='none';this.nextSibling.style.display='grid'">`
+            + `<div class="att-thumb-placeholder" style="display:none">🖼</div>`
+          : `<div class="att-thumb-placeholder">📎</div>`;
+        link.innerHTML += `<div class="att-info"><div class="att-name">${a.name}</div><div class="att-meta">View in Asana</div></div><span class="att-open">↗</span>`;
+        attList.appendChild(link);
+      });
+      attSection.hidden = false;
+    } else {
+      attSection.hidden = true;
+    }
 
     document.getElementById('modal-overlay').classList.add('open');
     document.body.style.overflow = 'hidden';
