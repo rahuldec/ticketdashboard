@@ -1130,12 +1130,9 @@ tbody tr { cursor: pointer; }
     rows.sort((a, b) => {
       const aText = (a.cells[col]?.textContent || '').trim().toLowerCase();
       const bText = (b.cells[col]?.textContent || '').trim().toLowerCase();
-      // Date column (col 6): parse dd/mm/yyyy
+      // Date column (col 6): parse "Nov 18, 2026"
       if (col === 6) {
-        const parseDate = s => {
-          const [d, m, y] = s.split('/');
-          return new Date(+y, +m - 1, +d);
-        };
+        const parseDate = s => new Date(s);
         return _sortAsc
           ? parseDate(aText) - parseDate(bText)
           : parseDate(bText) - parseDate(aText);
