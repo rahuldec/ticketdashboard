@@ -177,11 +177,11 @@ img { max-width: 100%; }
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   display: flex; align-items: stretch;
-  min-width: 0; overflow: hidden;
+  min-width: 0; overflow: hidden; height: 100%;
 }
 .kpi-stat {
   flex: 1; padding: 20px 24px;
-  display: flex; flex-direction: column; gap: 6px; min-width: 0;
+  display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0;
 }
 .kpi-divider {
   width: 1px; background: var(--border); flex-shrink: 0; margin: 16px 0;
@@ -196,7 +196,7 @@ img { max-width: 100%; }
 }
 .kpi-sub { font-size: 11px; color: var(--fg-muted); }
 @media (max-width: 700px) {
-  .kpi-single-card { flex-direction: column; }
+  .kpi-single-card { flex-direction: column; height: auto; }
   .kpi-divider { width: auto; height: 1px; margin: 0 16px; }
 }
 
@@ -324,40 +324,43 @@ tbody tr[data-status="closed"] { opacity: .82; }
   .bar-name { width: 90px; }
 }
 
+/* ─── Overview 2-col row ──────────────────────────────────────────────────── */
+.overview-row {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 14px;
+  align-items: stretch;
+}
+@media (max-width: 900px) {
+  .overview-row { grid-template-columns: 1fr; }
+}
+
 /* ─── Module distribution card ───────────────────────────────────────────── */
 .mod-card {
   background: var(--surface);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0;
-  overflow: hidden;
-}
-.mod-item {
   padding: 18px 20px;
-  display: flex; flex-direction: column; gap: 8px;
-  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 14px;
 }
-.mod-item:last-child { border-right: none; }
-.mod-top {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+.mod-card-title {
+  font-family: var(--font-head); font-size: 13px; font-weight: 600; color: var(--fg);
+}
+.mod-list { display: flex; flex-direction: column; gap: 10px; }
+.mod-row {
+  display: grid;
+  grid-template-columns: 100px 1fr 28px 36px;
+  align-items: center; gap: 10px;
 }
 .mod-count {
-  font-family: var(--font-head); font-size: 22px; font-weight: 700;
-  color: var(--fg); font-variant-numeric: tabular-nums; line-height: 1;
+  font-family: var(--font-head); font-size: 13px; font-weight: 700;
+  color: var(--fg); text-align: right;
 }
 .mod-bar-track {
   height: 6px; border-radius: 3px; background: var(--border); overflow: hidden;
 }
 .mod-bar-fill { height: 100%; border-radius: 3px; }
-.mod-pct { font-size: 11px; color: var(--fg-muted); }
-@media (max-width: 700px) {
-  .mod-card { grid-template-columns: repeat(2, 1fr); }
-  .mod-item:nth-child(2) { border-right: none; }
-  .mod-item:nth-child(1),
-  .mod-item:nth-child(2) { border-bottom: 1px solid var(--border); }
-}
+.mod-pct { font-size: 11px; color: var(--fg-muted); text-align: right; }
 
 /* Hidden rows via filter / search */
 tr.hidden-row  { display: none; }
@@ -519,72 +522,69 @@ tbody tr { cursor: pointer; }
 
 <main class="main">
 
-  <!-- KPI row -->
+  <!-- Overview row: KPI left + Module right -->
   <div>
     <div class="section-label">Overview</div>
-    <div class="kpi-single-card">
-      <div class="kpi-stat">
-        <div class="kpi-label">Total Tickets</div>
-        <div class="kpi-value">18</div>
-        <div class="kpi-sub">All time · ACEM</div>
-      </div>
-      <div class="kpi-divider"></div>
-      <div class="kpi-stat">
-        <div class="kpi-label">Open</div>
-        <div class="kpi-value" style="color:var(--accent)">9</div>
-        <div class="kpi-sub">Active · Needs attention</div>
-      </div>
-      <div class="kpi-divider"></div>
-      <div class="kpi-stat">
-        <div class="kpi-label">Closed</div>
-        <div class="kpi-value" style="color:var(--closed)">9</div>
-        <div class="kpi-sub">Resolved · 50% resolution rate</div>
-      </div>
-      <div class="kpi-divider"></div>
-      <div class="kpi-stat">
-        <div class="kpi-label">High Priority</div>
-        <div class="kpi-value" style="color:var(--high)">13</div>
-        <div class="kpi-sub">5 medium priority</div>
-      </div>
-    </div>
-  </div>
+    <div class="overview-row">
 
-  <!-- Module distribution card -->
-  <div>
-    <div class="section-label">By Module</div>
-    <div class="mod-card">
-      <div class="mod-item">
-        <div class="mod-top">
-          <span class="badge badge-fee">Fee</span>
-          <span class="mod-count">10</span>
+      <!-- Left: KPI stats -->
+      <div class="kpi-single-card">
+        <div class="kpi-stat">
+          <div class="kpi-label">Total Tickets</div>
+          <div class="kpi-value">18</div>
+          <div class="kpi-sub">All time · ACEM</div>
         </div>
-        <div class="mod-bar-track"><div class="mod-bar-fill" style="width:100%;background:var(--fee-c)"></div></div>
-        <div class="mod-pct">56%</div>
-      </div>
-      <div class="mod-item">
-        <div class="mod-top">
-          <span class="badge badge-other">Other</span>
-          <span class="mod-count">6</span>
+        <div class="kpi-divider"></div>
+        <div class="kpi-stat">
+          <div class="kpi-label">Open</div>
+          <div class="kpi-value" style="color:var(--accent)">9</div>
+          <div class="kpi-sub">Active · Needs attention</div>
         </div>
-        <div class="mod-bar-track"><div class="mod-bar-fill" style="width:60%;background:var(--other-c)"></div></div>
-        <div class="mod-pct">33%</div>
-      </div>
-      <div class="mod-item">
-        <div class="mod-top">
-          <span class="badge badge-exam">Examination</span>
-          <span class="mod-count">1</span>
+        <div class="kpi-divider"></div>
+        <div class="kpi-stat">
+          <div class="kpi-label">Closed</div>
+          <div class="kpi-value" style="color:var(--closed)">9</div>
+          <div class="kpi-sub">Resolved · 50% resolution rate</div>
         </div>
-        <div class="mod-bar-track"><div class="mod-bar-fill" style="width:10%;background:var(--exam-c)"></div></div>
-        <div class="mod-pct">6%</div>
-      </div>
-      <div class="mod-item">
-        <div class="mod-top">
-          <span class="badge badge-si">Student Info</span>
-          <span class="mod-count">1</span>
+        <div class="kpi-divider"></div>
+        <div class="kpi-stat">
+          <div class="kpi-label">High Priority</div>
+          <div class="kpi-value" style="color:var(--high)">13</div>
+          <div class="kpi-sub">5 medium priority</div>
         </div>
-        <div class="mod-bar-track"><div class="mod-bar-fill" style="width:10%;background:var(--si-c)"></div></div>
-        <div class="mod-pct">6%</div>
       </div>
+
+      <!-- Right: Module distribution -->
+      <div class="mod-card">
+        <div class="mod-card-title">By Module</div>
+        <div class="mod-list">
+          <div class="mod-row">
+            <span class="badge badge-fee">Fee</span>
+            <div class="mod-bar-track"><div class="mod-bar-fill" style="width:100%;background:var(--fee-c)"></div></div>
+            <span class="mod-count">10</span>
+            <span class="mod-pct">56%</span>
+          </div>
+          <div class="mod-row">
+            <span class="badge badge-other">Other</span>
+            <div class="mod-bar-track"><div class="mod-bar-fill" style="width:60%;background:var(--other-c)"></div></div>
+            <span class="mod-count">6</span>
+            <span class="mod-pct">33%</span>
+          </div>
+          <div class="mod-row">
+            <span class="badge badge-exam">Examination</span>
+            <div class="mod-bar-track"><div class="mod-bar-fill" style="width:10%;background:var(--exam-c)"></div></div>
+            <span class="mod-count">1</span>
+            <span class="mod-pct">6%</span>
+          </div>
+          <div class="mod-row">
+            <span class="badge badge-si">Student Info</span>
+            <div class="mod-bar-track"><div class="mod-bar-fill" style="width:10%;background:var(--si-c)"></div></div>
+            <span class="mod-count">1</span>
+            <span class="mod-pct">6%</span>
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
 
