@@ -327,8 +327,38 @@ tbody tr[data-status="closed"] { opacity: .82; }
   .bar-name { width: 90px; }
 }
 
-/* Hidden rows via filter */
-tr.hidden-row { display: none; }
+/* Hidden rows via filter / search */
+tr.hidden-row  { display: none; }
+tr.search-hide { display: none; }
+
+/* Search + controls layout */
+.table-controls {
+  display: flex; flex-direction: column; gap: 10px; align-items: flex-end;
+}
+.search-wrap {
+  position: relative; display: flex; align-items: center;
+}
+.search-icon {
+  position: absolute; left: 10px; color: var(--fg-muted); pointer-events: none;
+}
+.search-input {
+  padding: 7px 12px 7px 32px;
+  border: 1px solid var(--border); border-radius: 8px;
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 13px;
+  width: 220px; outline: none; transition: border-color .15s;
+}
+.search-input::placeholder { color: var(--fg-muted); }
+.search-input:focus { border-color: var(--accent); }
+
+/* Sortable column headers */
+th.sortable { cursor: pointer; user-select: none; }
+th.sortable:hover { color: var(--accent); }
+.sort-arrow { display: inline-block; margin-left: 4px; font-size: 10px; opacity: .4; }
+th[aria-sort="ascending"]  .sort-arrow::after { content: "▲"; opacity: 1; }
+th[aria-sort="descending"] .sort-arrow::after { content: "▼"; opacity: 1; }
+th[aria-sort="none"]       .sort-arrow::after { content: "⇅"; }
+th.sortable:not([aria-sort]) .sort-arrow::after { content: "⇅"; }
 
 /* ─── Clickable rows ─────────────────────────────────────────────────────── */
 tbody tr { cursor: pointer; }
@@ -563,25 +593,34 @@ tbody tr { cursor: pointer; }
   <div class="table-card">
     <div class="table-header">
       <div class="table-title">All Tickets</div>
-      <div class="filter-row">
-        <button class="filter-btn active" data-filter="all"    onclick="filterTable(this,'all')">All (18)</button>
-        <button class="filter-btn"        data-filter="open"   onclick="filterTable(this,'open')">Open (9)</button>
-        <button class="filter-btn"        data-filter="closed" onclick="filterTable(this,'closed')">Closed (9)</button>
-        <button class="filter-btn"        data-filter="high"   onclick="filterTable(this,'high')">High (13)</button>
-        <button class="filter-btn"        data-filter="fee"    onclick="filterTable(this,'fee')">Fee (10)</button>
+      <div class="table-controls">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" width="14" height="14">
+            <circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M10 10L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <input id="ticket-search" class="search-input" type="text" placeholder="Search tickets…" oninput="applyFilters()" />
+        </div>
+        <div class="filter-row">
+          <button class="filter-btn active" data-filter="all"    onclick="filterTable(this,'all')">All (18)</button>
+          <button class="filter-btn"        data-filter="open"   onclick="filterTable(this,'open')">Open (9)</button>
+          <button class="filter-btn"        data-filter="closed" onclick="filterTable(this,'closed')">Closed (9)</button>
+          <button class="filter-btn"        data-filter="high"   onclick="filterTable(this,'high')">High (13)</button>
+          <button class="filter-btn"        data-filter="fee"    onclick="filterTable(this,'fee')">Fee (10)</button>
+        </div>
       </div>
     </div>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>Ticket ID</th>
+            <th class="sortable" data-col="0" onclick="sortTable(0)">Ticket ID <span class="sort-arrow"></span></th>
             <th>Module</th>
             <th>Issue</th>
-            <th>Reporter</th>
-            <th>Assignee</th>
-            <th>Priority</th>
-            <th>Created</th>
+            <th class="sortable" data-col="3" onclick="sortTable(3)">Reporter <span class="sort-arrow"></span></th>
+            <th class="sortable" data-col="4" onclick="sortTable(4)">Assignee <span class="sort-arrow"></span></th>
+            <th class="sortable" data-col="5" onclick="sortTable(5)">Priority <span class="sort-arrow"></span></th>
+            <th class="sortable" data-col="6" onclick="sortTable(6)">Created <span class="sort-arrow"></span></th>
             <th>Status</th>
           </tr>
         </thead>
@@ -1026,25 +1065,87 @@ tbody tr { cursor: pointer; }
     idCell.appendChild(icon);
   });
 
-  /* ── Table filter ─────────────────────────────────────────────── */
+  /* ── Table filter + search ────────────────────────────────────── */
+  let _activeFilter = 'all';
+
   function filterTable(btn, filter) {
     document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+    _activeFilter = filter;
+    applyFilters();
+  }
 
+  function applyFilters() {
+    const q = (document.getElementById('ticket-search').value || '').trim().toLowerCase();
     const rows = document.querySelectorAll('#ticket-tbody tr');
     rows.forEach(row => {
-      let show = false;
-      if (filter === 'all') {
-        show = true;
-      } else if (filter === 'open' || filter === 'closed') {
-        show = row.dataset.status === filter;
-      } else if (filter === 'high' || filter === 'medium') {
-        show = row.dataset.priority === filter;
-      } else if (filter === 'fee') {
-        show = row.dataset.module === 'fee';
+      // filter-button pass
+      let passFilter = false;
+      if (_activeFilter === 'all') {
+        passFilter = true;
+      } else if (_activeFilter === 'open' || _activeFilter === 'closed') {
+        passFilter = row.dataset.status === _activeFilter;
+      } else if (_activeFilter === 'high' || _activeFilter === 'medium') {
+        passFilter = row.dataset.priority === _activeFilter;
+      } else if (_activeFilter === 'fee') {
+        passFilter = row.dataset.module === 'fee';
       }
-      row.classList.toggle('hidden-row', !show);
+      row.classList.toggle('hidden-row', !passFilter);
+
+      // search pass (only when filter already shows the row)
+      if (passFilter && q) {
+        const text = row.textContent.toLowerCase();
+        row.classList.toggle('search-hide', !text.includes(q));
+      } else {
+        row.classList.remove('search-hide');
+      }
     });
+  }
+
+  /* ── Column sort ──────────────────────────────────────────────── */
+  let _sortCol = -1, _sortAsc = true;
+
+  function sortTable(col) {
+    const tbody = document.getElementById('ticket-tbody');
+    const rows  = Array.from(tbody.querySelectorAll('tr'));
+    const ths   = document.querySelectorAll('thead th');
+
+    // Toggle direction if same column
+    if (_sortCol === col) {
+      _sortAsc = !_sortAsc;
+    } else {
+      _sortCol = col;
+      _sortAsc = true;
+    }
+
+    // Update aria-sort on headers
+    ths.forEach(th => {
+      if (parseInt(th.dataset.col) === col) {
+        th.setAttribute('aria-sort', _sortAsc ? 'ascending' : 'descending');
+      } else {
+        th.removeAttribute('aria-sort');
+      }
+    });
+
+    rows.sort((a, b) => {
+      const aText = (a.cells[col]?.textContent || '').trim().toLowerCase();
+      const bText = (b.cells[col]?.textContent || '').trim().toLowerCase();
+      // Date column (col 6): parse dd/mm/yyyy
+      if (col === 6) {
+        const parseDate = s => {
+          const [d, m, y] = s.split('/');
+          return new Date(+y, +m - 1, +d);
+        };
+        return _sortAsc
+          ? parseDate(aText) - parseDate(bText)
+          : parseDate(bText) - parseDate(aText);
+      }
+      return _sortAsc
+        ? aText.localeCompare(bText)
+        : bText.localeCompare(aText);
+    });
+
+    rows.forEach(row => tbody.appendChild(row));
   }
 </script>
 
